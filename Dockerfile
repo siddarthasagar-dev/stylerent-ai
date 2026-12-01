@@ -20,6 +20,10 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend ./backend
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
+# Pre-generate studio garment PNGs and compile bytecode during image build for fast cold starts
+RUN python -m compileall -q backend/app && \
+    python -c "from app.seed import SEED_PRODUCTS; from app.image_gen import generate_garment_image; [generate_garment_image(f\"{p['slug']}.png\", p['sub_category'], p['color_hex'], p['attributes'].get('pattern', 'plain')) for p in SEED_PRODUCTS]"
+
 EXPOSE 8000
 
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

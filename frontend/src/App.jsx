@@ -161,48 +161,44 @@ export default function App() {
   };
 
   const initSession = async () => {
-    try {
-      const cat = await api.getProducts();
-      setAllCatalog(cat.items || []);
-
+    const authPromise = (async () => {
       const existing = getStoredToken();
       if (existing) {
         const me = await api.getMe();
-        setUser(me);
-        setProfileDraft({
-          height_cm: me.height_cm,
-          weight_kg: me.weight_kg,
-          bust_cm: me.bust_cm,
-          waist_cm: me.waist_cm,
-          hip_cm: me.hip_cm,
-          fit_preference: me.fit_preference,
-          preferred_style: me.preferred_style,
-        });
-        await loadSizeAI(me);
-        await loadUserExtras();
-      } else if (!localStorage.getItem("stylerent_signed_out")) {
-        // Default demo login as Sarah (Slide 9)
+        return me;
+      }
+      if (!localStorage.getItem("stylerent_signed_out")) {
         const loginRes = await api.login("sarah@stylerent.com", "sarah123");
         setStoredToken(loginRes.access_token);
-        setUser(loginRes.user);
-        setProfileDraft({
-          height_cm: loginRes.user.height_cm,
-          weight_kg: loginRes.user.weight_kg,
-          bust_cm: loginRes.user.bust_cm,
-          waist_cm: loginRes.user.waist_cm,
-          hip_cm: loginRes.user.hip_cm,
-          fit_preference: loginRes.user.fit_preference,
-          preferred_style: loginRes.user.preferred_style,
-        });
-        await loadSizeAI(loginRes.user);
-        await loadUserExtras();
-      } else {
-        await loadSizeAI(profileDraft);
+        return loginRes.user;
       }
-    } catch {
+      return null;
+    })().catch(() => null);
+
+    // Fire catalog, initial recommendations, and auth concurrently for fast initial load
+    const [catRes, _, me] = await Promise.all([
+      api.getProducts().catch(() => ({ items: [] })),
+      runSearch(),
+      authPromise,
+    ]);
+
+    setAllCatalog(catRes.items || []);
+
+    if (me) {
+      setUser(me);
+      setProfileDraft({
+        height_cm: me.height_cm,
+        weight_kg: me.weight_kg,
+        bust_cm: me.bust_cm,
+        waist_cm: me.waist_cm,
+        hip_cm: me.hip_cm,
+        fit_preference: me.fit_preference,
+        preferred_style: me.preferred_style,
+      });
+      await Promise.all([loadSizeAI(me), loadUserExtras()]);
+    } else {
       await loadSizeAI(profileDraft);
     }
-    await runSearch();
   };
 
   useEffect(() => {

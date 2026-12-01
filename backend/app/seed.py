@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session
 
 from app.auth import hash_password
+from app.config import IMAGES_DIR
 from app.image_gen import generate_garment_image
 from app.models import Booking, Product, Review, User, WishlistItem
 
@@ -498,15 +499,16 @@ SEED_PRODUCTS = [
 
 def run_seed(db: Session) -> None:
     """Populate database idempotently and generate studio product PNG images."""
-    # Ensure studio images exist on disk for every product
+    # Ensure studio images exist on disk for every product (skip if already generated)
     for item in SEED_PRODUCTS:
         filename = f"{item['slug']}.png"
-        generate_garment_image(
-            filename=filename,
-            sub_category=item["sub_category"],
-            color_hex=item["color_hex"],
-            pattern=item["attributes"].get("pattern", "plain"),
-        )
+        if not (IMAGES_DIR / filename).exists():
+            generate_garment_image(
+                filename=filename,
+                sub_category=item["sub_category"],
+                color_hex=item["color_hex"],
+                pattern=item["attributes"].get("pattern", "plain"),
+            )
         item["image_url"] = f"/static/images/{filename}"
 
     if db.query(Product).count() == 0:
