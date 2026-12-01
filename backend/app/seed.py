@@ -884,6 +884,13 @@ def _generate_scale_catalog(existing_slugs: set, target_total: int = 3500) -> li
 
 def run_seed(db: Session) -> None:
     """Sync curated real-image fashion catalog and scale up to 3,500 items idempotently."""
+    # Fast-path exit on warm/serverless cold starts when catalog & users are already seeded
+    existing_count = db.query(Product).count()
+    if existing_count >= 3500 and db.query(User).count() >= 2:
+        sample = db.query(Product.image_url).filter(Product.slug == "embroidered-lehenga-set").first()
+        if sample and sample[0].endswith(".jpg"):
+            return
+
     for item in SEED_PRODUCTS:
         jpg_name = f"{item['slug']}.jpg"
         png_name = f"{item['slug']}.png"
@@ -899,13 +906,15 @@ def run_seed(db: Session) -> None:
                 )
             item["image_url"] = f"/static/images/{png_name}"
 
-    existing_by_slug = {p.slug: p for p in db.query(Product).all()}
+    seed_slugs = {item["slug"] for item in SEED_PRODUCTS}
+    existing_seed_products = {
+        p.slug: p for p in db.query(Product).filter(Product.slug.in_(seed_slugs)).all()
+    }
     changed = False
     for item in SEED_PRODUCTS:
-        existing = existing_by_slug.get(item["slug"])
+        existing = existing_seed_products.get(item["slug"])
         if existing is None:
             db.add(Product(**item))
-            existing_by_slug[item["slug"]] = True
             changed = True
         elif existing.image_url != item["image_url"] or existing.category != item["category"]:
             existing.image_url = item["image_url"]
@@ -917,9 +926,10 @@ def run_seed(db: Session) -> None:
         db.commit()
 
     # Scale catalog to 3,500 items if fewer exist
-    current_count = len(existing_by_slug)
+    current_count = db.query(Product).count()
     if current_count < 3500:
-        scale_rows = _generate_scale_catalog(set(existing_by_slug.keys()), target_total=3500)
+        all_existing_slugs = {row[0] for row in db.query(Product.slug).all()}
+        scale_rows = _generate_scale_catalog(all_existing_slugs, target_total=3500)
         for i in range(0, len(scale_rows), 500):
             db.bulk_insert_mappings(Product, scale_rows[i : i + 500])
         db.commit()

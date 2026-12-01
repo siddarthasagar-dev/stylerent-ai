@@ -1,9 +1,10 @@
 import re
+import threading
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from typing import Optional
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -29,7 +30,7 @@ from app.auth import (
     require_admin,
     verify_password,
 )
-from app.config import BASE_DIR, STATIC_DIR
+from app.config import BASE_DIR, DATABASE_URL, STATIC_DIR
 from app.database import Base, SessionLocal, engine, get_db
 from app.image_gen import generate_garment_image
 from app.models import Booking, Product, Review, SessionInteraction, User, WishlistItem
@@ -48,14 +49,30 @@ from app.schemas import (
 from app.seed import run_seed
 
 
+_INIT_LOCK = threading.Lock()
+_INITIALIZED = False
+
+
+def ensure_initialized() -> None:
+    """Create tables and seed catalog once per worker (supports both ASGI lifespan and Vercel serverless)."""
+    global _INITIALIZED
+    if _INITIALIZED:
+        return
+    with _INIT_LOCK:
+        if _INITIALIZED:
+            return
+        Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
+        try:
+            run_seed(db)
+        finally:
+            db.close()
+        _INITIALIZED = True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        run_seed(db)
-    finally:
-        db.close()
+    ensure_initialized()
     yield
 
 
@@ -75,12 +92,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+@app.middleware("http")
+async def _serverless_init_middleware(request: Request, call_next):
+    ensure_initialized()
+    return await call_next(request)
+
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "service": "StyleRent AI API"}
+    db_kind = "postgresql" if "postgresql" in DATABASE_URL else ("mysql" if "mysql" in DATABASE_URL else "sqlite")
+    return {"status": "ok", "service": "StyleRent AI API", "database": db_kind}
 
 
 # ==================== 1. USER MANAGEMENT & AUTH ====================

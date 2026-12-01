@@ -49,22 +49,17 @@ PYTHONPATH=backend backend/.venv/bin/pytest backend/tests/test_api.py -v
 
 ---
 
-## Live Deployment & Automatic Updates (CI/CD)
+## Live Deployment & Automatic Updates on Vercel (CI/CD)
 
-The project includes a production multi-stage [Dockerfile](Dockerfile), [render.yaml](render.yaml) Blueprint, and GitHub Actions workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml)) so any code change pushed to `main` automatically runs tests and updates the live hosted site:
+The project is configured for **Vercel** ([vercel.json](vercel.json), [api/index.py](api/index.py), [requirements.txt](requirements.txt)) with global Edge CDN for the React UI + 144 fashion photos and Python Serverless Functions for FastAPI:
 
-1. **Push to GitHub:**
-   ```bash
-   cd /Users/dev/CS/Projects/AI_Based_FashionRental_SuggestionSystem
-   git init -b main
-   git add .
-   git commit -m "Initial StyleRent full-stack app"
-   gh auth login
-   gh repo create stylerent-ai --public --source=. --remote=origin --push
-   ```
-2. **Deploy Live on Render (Auto-Deploys on Every Push):**
-   - Go to [https://dashboard.render.com/blueprints](https://dashboard.render.com/blueprints) → **New Blueprint Instance**.
-   - Select your `stylerent-ai` GitHub repo. Render automatically reads `render.yaml` to provision:
-     - `stylerent-ai` Docker Web Service (serves both React UI and FastAPI backend at one public `https://*.onrender.com` URL)
-     - `stylerent-db` Managed PostgreSQL database (persists users, bookings, and reviews across redeploys)
-   - Whenever you develop a new version locally and run `git push origin main`, GitHub Actions runs tests and Render automatically rebuilds and updates the live app.
+1. **Import Repository in Vercel:**
+   - Go to [https://vercel.com/new](https://vercel.com/new) and import `siddarthasagar-dev/stylerent-ai`.
+   - Vercel automatically reads [vercel.json](vercel.json) — no framework override needed.
+   - Click **Deploy**.
+2. **Connect Persistent Database (Recommended):**
+   - In your Vercel Project → **Storage → Create Database → Neon (Serverless Postgres)** (free tier).
+   - Connecting Neon automatically sets `POSTGRES_URL` / `DATABASE_URL` so user profiles, bookings, and reviews persist permanently across deployments (without a Postgres store, Vercel safely falls back to `/tmp/stylerent.db` per serverless instance).
+   - Add an Environment Variable `JWT_SECRET` in Vercel Project Settings.
+3. **Automatic Updates:**
+   - Every `git push origin main` triggers GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) and automatically deploys a fresh live version to Vercel.
