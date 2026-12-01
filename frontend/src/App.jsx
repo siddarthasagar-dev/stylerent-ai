@@ -148,9 +148,11 @@ export default function App() {
   const loadUserExtras = async () => {
     try {
       const [wl, bks] = await Promise.all([api.getWishlist(), api.getBookings()]);
-      setWishlistProducts(wl);
-      setWishlistIds(new Set(wl.map((p) => p.id)));
-      setBookings(bks);
+      const safeWl = Array.isArray(wl) ? wl : [];
+      const safeBks = Array.isArray(bks) ? bks : [];
+      setWishlistProducts(safeWl);
+      setWishlistIds(new Set(safeWl.map((p) => p.id)));
+      setBookings(safeBks);
     } catch {
       // ignore
     }
@@ -193,7 +195,7 @@ export default function App() {
     setCatalogTotalPages(catRes.total_pages || 1);
     setCategoryCounts(catRes.category_counts || {});
 
-    if (me) {
+    if (me && me.id) {
       setUser(me);
       setProfileDraft({
         height_cm: me.height_cm,
@@ -456,7 +458,7 @@ export default function App() {
                   >
                     <UserIcon size={14} />{" "}
                     <span className="desktop-hide-label">Hi, </span>
-                    {user.name.split(" ")[0]}
+                    {(user?.name || "Guest").split(" ")[0]}
                   </button>
                   <button
                     className="btn-outline"
