@@ -67,25 +67,38 @@ COLOR_SYNONYMS = {
 
 OCCASIONS = ["Wedding", "Party", "Festive", "Formal", "Casual"]
 STYLES = ["Traditional", "Contemporary", "Minimalist", "Royal", "Bohemian"]
-CATEGORIES = ["Dresses", "Ethnic", "Footwear", "Accessories"]
+CATEGORIES = ["Dresses", "Ethnic", "Menswear", "Outerwear", "Footwear", "Accessories"]
 
 SUB_CATEGORY_MAP = {
     "lehenga": ("Ethnic", "lehenga"),
     "saree": ("Ethnic", "saree"),
     "anarkali": ("Ethnic", "anarkali"),
     "kurta": ("Ethnic", "kurta"),
-    "sherwani": ("Ethnic", "sherwani"),
+    "sherwani": ("Menswear", "sherwani"),
+    "tuxedo": ("Menswear", "blazer"),
+    "trench": ("Outerwear", "coat"),
+    "coat": ("Outerwear", "coat"),
+    "jacket": ("Outerwear", "jacket"),
+    "denim": ("Outerwear", "jacket"),
     "gown": ("Dresses", "gown"),
     "dress": ("Dresses", "dress"),
+    "slip": ("Dresses", "dress"),
     "midi": ("Dresses", "dress"),
     "maxi": ("Dresses", "dress"),
-    "blazer": ("Dresses", "blazer"),
+    "blazer": ("Menswear", "blazer"),
     "suit": ("Dresses", "suit"),
     "heels": ("Footwear", "heels"),
     "sandals": ("Footwear", "sandals"),
+    "oxford": ("Footwear", "shoes"),
+    "shoes": ("Footwear", "shoes"),
+    "jutti": ("Footwear", "shoes"),
+    "mojari": ("Footwear", "shoes"),
     "earrings": ("Accessories", "jewelry"),
     "choker": ("Accessories", "jewelry"),
     "jewelry": ("Accessories", "jewelry"),
+    "watch": ("Accessories", "watch"),
+    "stole": ("Accessories", "dupatta"),
+    "dupatta": ("Accessories", "dupatta"),
     "clutch": ("Accessories", "clutch"),
     "potli": ("Accessories", "clutch"),
     "bag": ("Accessories", "clutch"),

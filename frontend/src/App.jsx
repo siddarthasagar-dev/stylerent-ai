@@ -570,6 +570,8 @@ export default function App() {
                     <option value="All">All Categories</option>
                     <option value="Dresses">Dresses</option>
                     <option value="Ethnic">Ethnic</option>
+                    <option value="Menswear">Menswear</option>
+                    <option value="Outerwear">Outerwear</option>
                     <option value="Footwear">Footwear</option>
                     <option value="Accessories">Accessories</option>
                   </select>
@@ -921,8 +923,8 @@ export default function App() {
                   <ShoppingBag size={18} color="var(--accent-pink)" />
                   Full Fashion Rental Catalog ({allCatalog.length} items)
                 </h2>
-                <div style={{ display: "flex", gap: 8 }}>
-                  {["All", "Dresses", "Ethnic", "Footwear", "Accessories"].map((cat) => (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {["All", "Dresses", "Ethnic", "Menswear", "Outerwear", "Footwear", "Accessories"].map((cat) => (
                     <button
                       key={cat}
                       className={category === cat ? "btn-primary" : "btn-outline"}

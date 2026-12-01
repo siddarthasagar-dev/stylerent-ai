@@ -152,6 +152,8 @@ export default function AdminView({ onProductCreated, onNotify }) {
               <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                 <option>Dresses</option>
                 <option>Ethnic</option>
+                <option>Menswear</option>
+                <option>Outerwear</option>
                 <option>Footwear</option>
                 <option>Accessories</option>
               </select>
