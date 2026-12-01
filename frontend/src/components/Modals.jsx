@@ -292,13 +292,8 @@ export function ImageSearchModal({ onClose, onBook, rentalDays = 3 }) {
       </p>
 
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "220px 1fr",
-          gap: 16,
-          marginBottom: 16,
-          alignItems: "start",
-        }}
+        className="modal-split-sidebar"
+        style={{ marginBottom: 16 }}
       >
         <label
           style={{
@@ -558,12 +553,8 @@ export function CompleteOutfitModal({ outfit, rentalDays = 3, onClose, onBookHer
       </p>
 
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "220px 1fr",
-          gap: 18,
-          marginBottom: 18,
-        }}
+        className="modal-split-sidebar"
+        style={{ marginBottom: 18 }}
       >
         <div className="product-card">
           <div className="product-img-wrap" style={{ height: 220 }}>
@@ -579,7 +570,7 @@ export function CompleteOutfitModal({ outfit, rentalDays = 3, onClose, onBookHer
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+        <div className="outfit-pieces-grid">
           {outfit.pieces.map((pc) => (
             <div
               key={pc.product.id}
@@ -684,7 +675,7 @@ export function SizeChartModal({ initialMeasurements, onClose, onSaveProfile, us
 
   return (
     <ModalShell title="AI-Based Size Recommendation & Size Chart" onClose={onClose} maxWidth={740}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
+      <div className="modal-two-col" style={{ marginBottom: 16 }}>
         <div>
           <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14 }}>
             <Ruler size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />
@@ -779,6 +770,7 @@ export function SizeChartModal({ initialMeasurements, onClose, onSaveProfile, us
       </div>
 
       {prediction?.size_chart && (
+        <div className="table-scroll">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
           <thead>
             <tr style={{ background: "#f7f3f5", textAlign: "left" }}>
@@ -811,6 +803,7 @@ export function SizeChartModal({ initialMeasurements, onClose, onSaveProfile, us
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </ModalShell>
   );
@@ -843,7 +836,7 @@ export function ProductDetailModal({ productId, user, onClose, onBook, onOpenOut
 
   return (
     <ModalShell title={p.name} onClose={onClose} maxWidth={780}>
-      <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: 20 }}>
+      <div className="modal-split-sidebar">
         <img
           src={p.image_url}
           alt={p.name}

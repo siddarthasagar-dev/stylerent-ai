@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Shirt,
   ShoppingBag,
+  SlidersHorizontal,
   Sparkles,
   User as UserIcon,
 } from "lucide-react";
@@ -49,6 +50,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("home");
   const [user, setUser] = useState(null);
   const [toast, setToast] = useState(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Filters matching Slide 9
   const [searchText, setSearchText] = useState("");
@@ -395,6 +397,62 @@ export default function App() {
       {/* Main Content Area */}
       <div className="main-area">
         <header className="topbar">
+          <div className="mobile-top-row">
+            <div className="mobile-brand-inline" onClick={() => setActiveTab("home")}>
+              <div className="brand-logo" style={{ width: 32, height: 32, borderRadius: 9 }}>
+                <Shirt size={17} />
+              </div>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.1 }}>StyleRent</div>
+                <div style={{ fontSize: 10, color: "var(--text-muted)" }}>Wear More. Own Less.</div>
+              </div>
+            </div>
+
+            <div className="topbar-actions">
+              <button
+                className="btn-soft"
+                onClick={() => setImageModalOpen(true)}
+                title="Image-Based & Mixed-Modality Search"
+              >
+                <Camera size={14} /> <span className="desktop-hide-label">Visual Search</span>
+              </button>
+              <button
+                className="btn-soft"
+                onClick={() => setActiveTab("stylist")}
+                title="AI Stylist"
+              >
+                <Sparkles size={14} /> <span className="desktop-hide-label">AI Stylist</span>
+              </button>
+
+              {user ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <button
+                    className="btn-outline"
+                    style={{ padding: "7px 10px" }}
+                    onClick={() => setAuthModalOpen(true)}
+                    title="Switch Account"
+                  >
+                    <UserIcon size={14} />{" "}
+                    <span className="desktop-hide-label">Hi, </span>
+                    {user.name.split(" ")[0]}
+                  </button>
+                  <button
+                    className="btn-outline"
+                    onClick={handleSignOut}
+                    title="Sign Out"
+                    style={{ padding: 8 }}
+                  >
+                    <LogOut size={14} />
+                  </button>
+                </div>
+              ) : (
+                <button className="btn-primary" style={{ padding: "7px 12px" }} onClick={() => setAuthModalOpen(true)}>
+                  Sign In
+                </button>
+              )}
+            </div>
+          </div>
+
           <form
             className="search-box"
             onSubmit={(e) => {
@@ -408,7 +466,7 @@ export default function App() {
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder='Search dresses, "Bridgerton vibes under 4000", "no stripes"...'
+              placeholder='Search outfits, "Bridgerton vibes", "under 3500"...'
             />
             {searchText && (
               <button
@@ -424,46 +482,6 @@ export default function App() {
               </button>
             )}
           </form>
-
-          <div className="topbar-actions">
-            <button
-              className="btn-soft"
-              onClick={() => setImageModalOpen(true)}
-              title="Image-Based & Mixed-Modality Search"
-            >
-              <Camera size={14} /> Visual Search
-            </button>
-            <button
-              className="btn-soft"
-              onClick={() => setActiveTab("stylist")}
-            >
-              <Sparkles size={14} /> AI Stylist
-            </button>
-
-            {user ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <button
-                  className="btn-outline"
-                  onClick={() => setAuthModalOpen(true)}
-                  title="Switch Account"
-                >
-                  <UserIcon size={14} /> Hi, {user.name.split(" ")[0]}
-                </button>
-                <button
-                  className="btn-outline"
-                  onClick={handleSignOut}
-                  title="Sign Out"
-                  style={{ padding: 8 }}
-                >
-                  <LogOut size={14} />
-                </button>
-              </div>
-            ) : (
-              <button className="btn-primary" onClick={() => setAuthModalOpen(true)}>
-                Sign In
-              </button>
-            )}
-          </div>
         </header>
 
         <main className="page-content">
@@ -514,8 +532,30 @@ export default function App() {
                 </div>
               </section>
 
+              {/* Amazon / Flipkart Mobile Quick Category & Filter Strip */}
+              <div className="mobile-strip">
+                <button
+                  className={`mobile-chip ${mobileFiltersOpen ? "active" : ""}`}
+                  onClick={() => setMobileFiltersOpen((v) => !v)}
+                >
+                  <SlidersHorizontal size={13} /> Filters
+                </button>
+                {["All", "Wedding", "Party", "Festive", "Formal", "Casual"].map((occ) => (
+                  <button
+                    key={occ}
+                    className={`mobile-chip ${occasion === occ ? "active" : ""}`}
+                    onClick={() => {
+                      setOccasion(occ);
+                      runSearch({ occasion: occ });
+                    }}
+                  >
+                    {occ === "All" ? "All Occasions" : occ}
+                  </button>
+                ))}
+              </div>
+
               {/* Constraint-Aware Filter Bar (Slide 9) */}
-              <section className="filter-bar">
+              <section className={`filter-bar ${mobileFiltersOpen ? "" : "mobile-collapsed"}`}>
                 <div className="filter-field">
                   <label>Occasion</label>
                   <select value={occasion} onChange={(e) => setOccasion(e.target.value)}>
@@ -551,7 +591,7 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="filter-field" style={{ minWidth: 215 }}>
+                <div className="filter-field filter-color-full" style={{ minWidth: 215 }}>
                   <label>Color ({colorFilter})</label>
                   <div className="color-swatches">
                     {COLOR_SWATCHES.map((sw) => (
@@ -604,9 +644,12 @@ export default function App() {
                 </div>
 
                 <button
-                  className="btn-primary"
+                  className="btn-primary filter-search-btn"
                   style={{ height: 37, padding: "0 18px" }}
-                  onClick={() => runSearch()}
+                  onClick={() => {
+                    setMobileFiltersOpen(false);
+                    runSearch();
+                  }}
                 >
                   <Search size={14} /> Search
                 </button>
@@ -1028,12 +1071,25 @@ export default function App() {
 
           {activeTab === "profile" && (
             <section className="section-card" style={{ maxWidth: 760 }}>
+              <div className="mobile-only-links">
+                <button className="btn-soft" onClick={() => setActiveTab("wishlist")}>
+                  <Heart size={14} /> Wishlist ({wishlistProducts.length})
+                </button>
+                <button className="btn-soft" onClick={() => setActiveTab("history")}>
+                  <History size={14} /> Rental History
+                </button>
+                {user?.role === "admin" && (
+                  <button className="btn-soft" onClick={() => setActiveTab("admin")}>
+                    <ShieldCheck size={14} /> Admin Dashboard
+                  </button>
+                )}
+              </div>
               <div className="section-header">
                 <h2 className="section-title">
                   <Settings size={18} color="var(--accent-pink)" /> My Body Measurements & Style Profile
                 </h2>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 16 }}>
+              <div className="modal-two-col" style={{ marginBottom: 16 }}>
                 {[
                   ["height_cm", "Height (cm)"],
                   ["weight_kg", "Weight (kg)"],
@@ -1198,6 +1254,50 @@ export default function App() {
           {toast.msg}
         </div>
       )}
+
+      {/* Sticky Mobile Bottom Navigation (Amazon / Flipkart Style) */}
+      <nav className="mobile-bottom-nav">
+        <button
+          className={`mobile-nav-btn ${activeTab === "home" ? "active" : ""}`}
+          onClick={() => setActiveTab("home")}
+        >
+          <Home size={19} />
+          <span>Home</span>
+        </button>
+        <button
+          className={`mobile-nav-btn ${activeTab === "browse" ? "active" : ""}`}
+          onClick={() => setActiveTab("browse")}
+        >
+          <ShoppingBag size={19} />
+          <span>Browse</span>
+        </button>
+        <button
+          className={`mobile-nav-btn ${activeTab === "stylist" ? "active" : ""}`}
+          onClick={() => setActiveTab("stylist")}
+        >
+          <Sparkles size={19} />
+          <span>AI Stylist</span>
+        </button>
+        <button
+          className={`mobile-nav-btn ${activeTab === "bookings" ? "active" : ""}`}
+          onClick={() => setActiveTab("bookings")}
+        >
+          <Calendar size={19} />
+          <span>Bookings</span>
+          {activeBookings.length > 0 && (
+            <span className="mobile-nav-badge">{activeBookings.length}</span>
+          )}
+        </button>
+        <button
+          className={`mobile-nav-btn ${
+            ["profile", "wishlist", "history", "admin"].includes(activeTab) ? "active" : ""
+          }`}
+          onClick={() => setActiveTab("profile")}
+        >
+          <UserIcon size={19} />
+          <span>Account</span>
+        </button>
+      </nav>
     </div>
   );
 }

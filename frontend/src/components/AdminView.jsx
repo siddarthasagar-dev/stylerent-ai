@@ -84,11 +84,12 @@ export default function AdminView({ onProductCreated, onNotify }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: 18 }}>
+      <div className="admin-split-grid">
         <div className="section-card">
           <h3 className="section-title" style={{ marginBottom: 12 }}>
             <ShoppingBag size={17} color="var(--accent-pink)" /> Recent Rental Bookings
           </h3>
+          <div className="table-scroll">
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
             <thead>
               <tr style={{ background: "#f7f3f5", textAlign: "left" }}>
@@ -117,6 +118,7 @@ export default function AdminView({ onProductCreated, onNotify }) {
               ))}
             </tbody>
           </table>
+          </div>
 
           <h4 style={{ marginTop: 18, marginBottom: 8 }}>
             <BarChart3 size={15} style={{ verticalAlign: "middle", marginRight: 6 }} />
