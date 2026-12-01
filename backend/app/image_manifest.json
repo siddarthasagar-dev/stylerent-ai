@@ -1,0 +1,182 @@
+{
+  "lehenga": [
+    "/static/images/embroidered-lehenga-set.jpg",
+    "/static/images/blush-rose-bridal-lehenga.jpg",
+    "/static/images/emerald-velvet-lehenga.jpg",
+    "/static/images/mustard-haldi-mirror-lehenga.jpg",
+    "/static/images/cat-lehenga-1.jpg",
+    "/static/images/cat-lehenga-2.jpg",
+    "/static/images/cat-lehenga-3.jpg",
+    "/static/images/cat-lehenga-4.jpg"
+  ],
+  "saree": [
+    "/static/images/silk-saree-with-blouse.jpg",
+    "/static/images/crimson-banarasi-silk-saree.jpg",
+    "/static/images/cat-saree-1.jpg",
+    "/static/images/cat-saree-2.jpg",
+    "/static/images/cat-saree-3.jpg",
+    "/static/images/cat-saree-4.jpg",
+    "/static/images/cat-saree-5.jpg",
+    "/static/images/cat-saree-6.jpg"
+  ],
+  "anarkali": [
+    "/static/images/anarkali-suit-set.jpg",
+    "/static/images/cat-anarkali-1.jpg",
+    "/static/images/cat-anarkali-2.jpg",
+    "/static/images/cat-anarkali-3.jpg",
+    "/static/images/cat-anarkali-4.jpg",
+    "/static/images/cat-anarkali-5.jpg",
+    "/static/images/cat-anarkali-6.jpg",
+    "/static/images/cat-anarkali-7.jpg"
+  ],
+  "kurta": [
+    "/static/images/ivory-chikankari-kurta-set.jpg",
+    "/static/images/sage-linen-mens-kurta-set.jpg",
+    "/static/images/cat-kurta-1.jpg",
+    "/static/images/cat-kurta-2.jpg",
+    "/static/images/cat-kurta-3.jpg",
+    "/static/images/cat-kurta-4.jpg",
+    "/static/images/cat-kurta-5.jpg",
+    "/static/images/cat-kurta-6.jpg"
+  ],
+  "gown": [
+    "/static/images/gown-with-cape.jpg",
+    "/static/images/midnight-sequin-cocktail-gown.jpg",
+    "/static/images/lavender-organza-corset-gown.jpg",
+    "/static/images/cat-gown-1.jpg",
+    "/static/images/cat-gown-2.jpg",
+    "/static/images/cat-gown-3.jpg",
+    "/static/images/cat-gown-4.jpg",
+    "/static/images/cat-gown-5.jpg"
+  ],
+  "dress": [
+    "/static/images/floral-chiffon-boho-maxi-dress.jpg",
+    "/static/images/striped-monochrome-wrap-dress.jpg",
+    "/static/images/emerald-satin-slip-dress.jpg",
+    "/static/images/cat-dress-1.jpg",
+    "/static/images/cat-dress-2.jpg",
+    "/static/images/cat-dress-3.jpg",
+    "/static/images/cat-dress-4.jpg",
+    "/static/images/cat-dress-5.jpg"
+  ],
+  "blazer": [
+    "/static/images/navy-tailored-blazer-suit.jpg",
+    "/static/images/burgundy-velvet-blazer.jpg",
+    "/static/images/cat-blazer-1.jpg",
+    "/static/images/cat-blazer-2.jpg",
+    "/static/images/cat-blazer-3.jpg",
+    "/static/images/cat-blazer-4.jpg",
+    "/static/images/cat-blazer-5.jpg",
+    "/static/images/cat-blazer-6.jpg"
+  ],
+  "tuxedo": [
+    "/static/images/charcoal-tailored-tuxedo.jpg",
+    "/static/images/cat-tuxedo-1.jpg",
+    "/static/images/cat-tuxedo-2.jpg",
+    "/static/images/cat-tuxedo-3.jpg",
+    "/static/images/cat-tuxedo-4.jpg",
+    "/static/images/cat-tuxedo-5.jpg",
+    "/static/images/cat-tuxedo-6.jpg",
+    "/static/images/cat-tuxedo-7.jpg"
+  ],
+  "sherwani": [
+    "/static/images/royal-ivory-mens-sherwani.jpg",
+    "/static/images/cat-sherwani-1.jpg",
+    "/static/images/cat-sherwani-2.jpg",
+    "/static/images/cat-sherwani-3.jpg",
+    "/static/images/cat-sherwani-4.jpg",
+    "/static/images/cat-sherwani-5.jpg",
+    "/static/images/cat-sherwani-6.jpg",
+    "/static/images/cat-sherwani-7.jpg"
+  ],
+  "coat": [
+    "/static/images/camel-wool-trench-coat.jpg",
+    "/static/images/cat-coat-1.jpg",
+    "/static/images/cat-coat-2.jpg",
+    "/static/images/cat-coat-3.jpg",
+    "/static/images/cat-coat-4.jpg",
+    "/static/images/cat-coat-5.jpg",
+    "/static/images/cat-coat-6.jpg",
+    "/static/images/cat-coat-7.jpg"
+  ],
+  "jacket": [
+    "/static/images/denim-streetwear-jacket.jpg",
+    "/static/images/cat-jacket-1.jpg",
+    "/static/images/cat-jacket-2.jpg",
+    "/static/images/cat-jacket-3.jpg",
+    "/static/images/cat-jacket-4.jpg",
+    "/static/images/cat-jacket-5.jpg",
+    "/static/images/cat-jacket-6.jpg",
+    "/static/images/cat-jacket-7.jpg"
+  ],
+  "heels": [
+    "/static/images/champagne-embellished-block-heels.jpg",
+    "/static/images/silver-strappy-stiletto-heels.jpg",
+    "/static/images/cat-heels-1.jpg",
+    "/static/images/cat-heels-2.jpg",
+    "/static/images/cat-heels-3.jpg",
+    "/static/images/cat-heels-4.jpg",
+    "/static/images/cat-heels-5.jpg",
+    "/static/images/cat-heels-6.jpg"
+  ],
+  "shoes": [
+    "/static/images/tan-leather-oxford-shoes.jpg",
+    "/static/images/embroidered-mojari-juttis.jpg",
+    "/static/images/cat-shoes-1.jpg",
+    "/static/images/cat-shoes-2.jpg",
+    "/static/images/cat-shoes-3.jpg",
+    "/static/images/cat-shoes-4.jpg",
+    "/static/images/cat-shoes-5.jpg",
+    "/static/images/cat-shoes-6.jpg"
+  ],
+  "jewelry": [
+    "/static/images/kundan-pearl-jhumka-set.jpg",
+    "/static/images/crystal-drop-statement-earrings.jpg",
+    "/static/images/cat-jewelry-1.jpg",
+    "/static/images/cat-jewelry-2.jpg",
+    "/static/images/cat-jewelry-3.jpg",
+    "/static/images/cat-jewelry-4.jpg",
+    "/static/images/cat-jewelry-5.jpg",
+    "/static/images/cat-jewelry-6.jpg"
+  ],
+  "clutch": [
+    "/static/images/gold-zardozi-embroidered-clutch.jpg",
+    "/static/images/minimalist-satin-evening-clutch.jpg",
+    "/static/images/cat-clutch-1.jpg",
+    "/static/images/cat-clutch-2.jpg",
+    "/static/images/cat-clutch-3.jpg",
+    "/static/images/cat-clutch-4.jpg",
+    "/static/images/cat-clutch-5.jpg",
+    "/static/images/cat-clutch-6.jpg"
+  ],
+  "watch": [
+    "/static/images/chronograph-dress-watch.jpg",
+    "/static/images/cat-watch-1.jpg",
+    "/static/images/cat-watch-2.jpg",
+    "/static/images/cat-watch-3.jpg",
+    "/static/images/cat-watch-4.jpg",
+    "/static/images/cat-watch-5.jpg",
+    "/static/images/cat-watch-6.jpg",
+    "/static/images/cat-watch-7.jpg"
+  ],
+  "dupatta": [
+    "/static/images/silk-floral-evening-stole.jpg",
+    "/static/images/cat-dupatta-1.jpg",
+    "/static/images/cat-dupatta-2.jpg",
+    "/static/images/cat-dupatta-3.jpg",
+    "/static/images/cat-dupatta-4.jpg",
+    "/static/images/cat-dupatta-5.jpg",
+    "/static/images/cat-dupatta-6.jpg",
+    "/static/images/cat-dupatta-7.jpg"
+  ],
+  "blouse": [
+    "/static/images/rose-gold-zari-silk-blouse.jpg",
+    "/static/images/cat-blouse-1.jpg",
+    "/static/images/cat-blouse-2.jpg",
+    "/static/images/cat-blouse-3.jpg",
+    "/static/images/cat-blouse-4.jpg",
+    "/static/images/cat-blouse-5.jpg",
+    "/static/images/cat-blouse-6.jpg",
+    "/static/images/cat-blouse-7.jpg"
+  ]
+}

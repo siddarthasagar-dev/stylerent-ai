@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 
 from app.ai.image_search import clear_visual_cache, search_by_image_and_text
 from app.ai.recommender import (
+    _availability_from_map,
+    _get_booked_counts_map,
     calculate_rental_price,
     check_product_availability,
     recommend_complete_outfit,
@@ -140,8 +142,13 @@ def list_products(
     include_accessories: bool = True,
     category: Optional[str] = None,
     occasion: Optional[str] = None,
+    search: Optional[str] = None,
+    page: int = 1,
+    limit: int = 36,
     db: Session = Depends(get_db),
 ):
+    from sqlalchemy import func, or_
+
     q = db.query(Product)
     if not include_accessories:
         q = q.filter(Product.is_accessory == False)  # noqa: E712
@@ -149,8 +156,40 @@ def list_products(
         q = q.filter(Product.category == category)
     if occasion and occasion != "All":
         q = q.filter(Product.occasion == occasion)
-    products = q.order_by(Product.id.asc()).all()
-    return {"items": products, "total": len(products)}
+    if search and search.strip():
+        pat = f"%{search.strip()}%"
+        q = q.filter(
+            or_(
+                Product.name.ilike(pat),
+                Product.brand.ilike(pat),
+                Product.color.ilike(pat),
+                Product.sub_category.ilike(pat),
+                Product.fabric.ilike(pat),
+            )
+        )
+
+    total = q.count()
+    limit = max(1, min(limit, 100))
+    page = max(1, page)
+    total_pages = max(1, (total + limit - 1) // limit)
+    items = (
+        q.order_by(Product.id.asc())
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
+
+    cat_rows = db.query(Product.category, func.count(Product.id)).group_by(Product.category).all()
+    category_counts = {cat: cnt for cat, cnt in cat_rows}
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "total_pages": total_pages,
+        "category_counts": category_counts,
+    }
 
 
 @app.get("/api/products/{product_id}")
@@ -265,6 +304,7 @@ def constraint_search(
         end_date=end_dt,
         session_id=payload.session_id or "default",
         include_accessories=payload.include_accessories,
+        limit=payload.limit,
     )
 
 
@@ -335,9 +375,10 @@ async def image_fashion_search(
     products = db.query(Product).filter(Product.is_accessory == False).all()  # noqa: E712
     st_dt = start_date or (date.today() + timedelta(days=1))
     end_dt = st_dt + timedelta(days=rental_days)
+    booked_map = _get_booked_counts_map(db, start_date=st_dt, end_date=end_dt)
 
     def _avail(p: Product) -> bool:
-        ok, _ = check_product_availability(db, p, start_date=st_dt, end_date=end_dt)
+        ok, _ = _availability_from_map(p, booked_map.get(p.id, {}))
         return ok
 
     search_out = search_by_image_and_text(

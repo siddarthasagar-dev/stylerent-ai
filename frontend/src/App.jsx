@@ -65,6 +65,11 @@ export default function App() {
   // Data state
   const [recData, setRecData] = useState({ items: [], parsed_intent: {} });
   const [allCatalog, setAllCatalog] = useState([]);
+  const [catalogTotal, setCatalogTotal] = useState(0);
+  const [catalogPage, setCatalogPage] = useState(1);
+  const [catalogTotalPages, setCatalogTotalPages] = useState(1);
+  const [categoryCounts, setCategoryCounts] = useState({});
+  const [browseCategory, setBrowseCategory] = useState("All");
   const [outfitData, setOutfitData] = useState(null);
   const [sizePred, setSizePred] = useState(null);
   const [wishlistIds, setWishlistIds] = useState(new Set());
@@ -177,12 +182,16 @@ export default function App() {
 
     // Fire catalog, initial recommendations, and auth concurrently for fast initial load
     const [catRes, _, me] = await Promise.all([
-      api.getProducts().catch(() => ({ items: [] })),
+      api.getProducts({ page: 1, limit: 36 }).catch(() => ({ items: [], total: 0 })),
       runSearch(),
       authPromise,
     ]);
 
     setAllCatalog(catRes.items || []);
+    setCatalogTotal(catRes.total || 0);
+    setCatalogPage(catRes.page || 1);
+    setCatalogTotalPages(catRes.total_pages || 1);
+    setCategoryCounts(catRes.category_counts || {});
 
     if (me) {
       setUser(me);
@@ -204,6 +213,23 @@ export default function App() {
   useEffect(() => {
     initSession();
   }, []);
+
+  const loadCatalogPage = async (nextPage = 1, nextCategory = browseCategory, q = searchText) => {
+    try {
+      const params = { page: nextPage, limit: 36 };
+      if (nextCategory && nextCategory !== "All") params.category = nextCategory;
+      if (q && q.trim()) params.search = q.trim();
+      const res = await api.getProducts(params);
+      setAllCatalog(res.items || []);
+      setCatalogTotal(res.total || 0);
+      setCatalogPage(res.page || 1);
+      setCatalogTotalPages(res.total_pages || 1);
+      if (res.category_counts) setCategoryCounts(res.category_counts);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      notify(err.message, true);
+    }
+  };
 
   const handleToggleWishlist = async (productId) => {
     if (!user) {
@@ -921,25 +947,31 @@ export default function App() {
               <div className="section-header">
                 <h2 className="section-title">
                   <ShoppingBag size={18} color="var(--accent-pink)" />
-                  Full Fashion Rental Catalog ({allCatalog.length} items)
+                  Full Fashion Rental Catalog ({catalogTotal.toLocaleString("en-IN")} items)
                 </h2>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {["All", "Dresses", "Ethnic", "Menswear", "Outerwear", "Footwear", "Accessories"].map((cat) => (
-                    <button
-                      key={cat}
-                      className={category === cat ? "btn-primary" : "btn-outline"}
-                      style={{ padding: "6px 12px", fontSize: 12 }}
-                      onClick={() => setCategory(cat)}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+                  {["All", "Dresses", "Ethnic", "Menswear", "Outerwear", "Footwear", "Accessories"].map((cat) => {
+                    const cnt = cat === "All"
+                      ? Object.values(categoryCounts).reduce((a, b) => a + b, 0) || catalogTotal
+                      : categoryCounts[cat];
+                    return (
+                      <button
+                        key={cat}
+                        className={browseCategory === cat ? "btn-primary" : "btn-outline"}
+                        style={{ padding: "6px 12px", fontSize: 12 }}
+                        onClick={() => {
+                          setBrowseCategory(cat);
+                          loadCatalogPage(1, cat, searchText);
+                        }}
+                      >
+                        {cat}{cnt ? ` (${cnt})` : ""}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               <div className="product-grid">
-                {allCatalog
-                  .filter((p) => category === "All" || p.category === category)
-                  .map((p) => (
+                {allCatalog.map((p) => (
                     <ProductCard
                       key={p.id}
                       item={{ product: p, effective_price: p.rental_price_3d, is_available: true, recommended_size: sizePred?.recommended_size }}
@@ -955,6 +987,34 @@ export default function App() {
                       onViewDetail={(prod) => setDetailProductId(prod.id)}
                     />
                   ))}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginTop: 18,
+                  paddingTop: 14,
+                  borderTop: "1px solid var(--border-light)",
+                }}
+              >
+                <button
+                  className="btn-outline"
+                  disabled={catalogPage <= 1}
+                  onClick={() => loadCatalogPage(catalogPage - 1, browseCategory, searchText)}
+                >
+                  ← Previous
+                </button>
+                <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-muted)" }}>
+                  Page {catalogPage} of {catalogTotalPages} ({catalogTotal.toLocaleString("en-IN")} total items)
+                </span>
+                <button
+                  className="btn-primary"
+                  disabled={catalogPage >= catalogTotalPages}
+                  onClick={() => loadCatalogPage(catalogPage + 1, browseCategory, searchText)}
+                >
+                  Next →
+                </button>
               </div>
             </section>
           )}

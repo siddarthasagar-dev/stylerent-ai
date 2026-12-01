@@ -126,6 +126,7 @@ class ConstraintSearchRequest(BaseModel):
     end_date: Optional[date] = None
     session_id: Optional[str] = "default"
     include_accessories: bool = False
+    limit: int = Field(24, ge=1, le=100)
 
 
 class SizeRecommendRequest(BaseModel):

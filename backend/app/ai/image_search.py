@@ -8,8 +8,8 @@ from PIL import Image
 from app.ai.query_analyzer import analyze_query
 from app.config import BASE_DIR
 
-# Cache of precomputed visual embeddings keyed by product_id
-_PRODUCT_VISUAL_CACHE: Dict[int, Dict[str, np.ndarray]] = {}
+# Cache of precomputed visual embeddings keyed by image_url for 3500+ item scale
+_PRODUCT_VISUAL_CACHE: Dict[str, Dict[str, np.ndarray]] = {}
 
 
 def extract_visual_features(image_source: Any) -> Dict[str, np.ndarray]:
@@ -84,15 +84,15 @@ def _cosine(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def get_product_visual_features(product_id: int, image_url: str) -> Optional[Dict[str, np.ndarray]]:
-    if product_id in _PRODUCT_VISUAL_CACHE:
-        return _PRODUCT_VISUAL_CACHE[product_id]
+    if image_url in _PRODUCT_VISUAL_CACHE:
+        return _PRODUCT_VISUAL_CACHE[image_url]
 
     rel = image_url.lstrip("/")
     img_path = BASE_DIR / rel
     if not img_path.exists():
         return None
     feats = extract_visual_features(img_path)
-    _PRODUCT_VISUAL_CACHE[product_id] = feats
+    _PRODUCT_VISUAL_CACHE[image_url] = feats
     return feats
 
 

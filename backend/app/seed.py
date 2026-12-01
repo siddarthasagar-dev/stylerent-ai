@@ -1,10 +1,15 @@
-from datetime import date, timedelta
+import json
+import random
+from datetime import date, datetime, timedelta
+from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.auth import hash_password
 from app.config import IMAGES_DIR
 from app.image_gen import generate_garment_image
 from app.models import Booking, Product, Review, User, WishlistItem
+
+MANIFEST_FILE = Path(__file__).resolve().parent / "image_manifest.json"
 
 
 SEED_PRODUCTS = [
@@ -751,8 +756,134 @@ SEED_PRODUCTS = [
 ]
 
 
+def _generate_scale_catalog(existing_slugs: set, target_total: int = 3500) -> list:
+    """
+    Deterministically generate diverse fashion rental SKUs up to target_total (3,500)
+    using the 144 real fashion photographs in image_manifest.json.
+    """
+    if MANIFEST_FILE.exists():
+        manifest = json.loads(MANIFEST_FILE.read_text())
+    else:
+        manifest = {}
+
+    rng = random.Random(2025)
+    templates = [
+        # (category, sub_category, base_titles, occasions, styles, fabrics, base_price_range, is_accessory, sizes)
+        ("Dresses", "lehenga", ["Zari Lehenga", "Bridal Lehenga Set", "Mirrorwork Lehenga", "Velvet Lehenga Choli", "Organza Flared Lehenga"], ["Wedding", "Festive"], ["Traditional", "Royal"], ["Raw Silk", "Velvet", "Silk Organza", "Georgette"], (2200, 5600), False, ["XS", "S", "M", "L", "XL"]),
+        ("Dresses", "gown", ["Cape Evening Gown", "Corset Ball Gown", "Sequin Reception Gown", "Draped Satin Gown", "Pleated Tulle Gown"], ["Party", "Wedding", "Formal"], ["Royal", "Contemporary"], ["Silk Organza", "Georgette", "Stretch Crepe", "Tulle"], (2100, 5200), False, ["XS", "S", "M", "L"]),
+        ("Dresses", "dress", ["Satin Slip Midi Dress", "Chiffon Boho Maxi", "Tailored Wrap Dress", "A-Line Cocktail Dress", "Ruffled Tiered Dress"], ["Party", "Casual", "Formal"], ["Contemporary", "Bohemian", "Minimalist"], ["Mulberry Silk", "Silk Chiffon", "Satin Crepe", "Cotton Linen"], (1100, 3200), False, ["XS", "S", "M", "L", "XL"]),
+        ("Ethnic", "saree", ["Banarasi Silk Saree", "Kanjeevaram Zari Saree", "Organza Floral Saree", "Paithani Silk Saree", "Chiffon Sequined Saree"], ["Wedding", "Festive", "Party"], ["Traditional", "Royal", "Minimalist"], ["Katan Silk", "Kanjeevaram Silk", "Organza", "Pure Georgette"], (1800, 4400), False, ["S", "M", "L", "XL"]),
+        ("Ethnic", "anarkali", ["Floor-Length Anarkali", "Gota-Patti Anarkali Suit", "Chanderi Anarkali Set", "Kalidar Silk Anarkali"], ["Festive", "Wedding"], ["Traditional", "Royal"], ["Chanderi Silk", "Georgette", "Silk Blend"], (1700, 3900), False, ["XS", "S", "M", "L", "XL"]),
+        ("Ethnic", "kurta", ["Chikankari Kurta Palazzo", "Silk Embroidered Kurta Set", "Festive Sharara Kurta", "Handloom Kurta Ensemble"], ["Festive", "Casual", "Wedding"], ["Traditional", "Minimalist", "Bohemian"], ["Mulmul Cotton", "Georgette", "Chanderi", "Linen"], (1200, 2900), False, ["S", "M", "L", "XL", "XXL"]),
+        ("Menswear", "sherwani", ["Jacquard Groom Sherwani", "Jodhpuri Bandhgala Set", "Velvet Royal Sherwani", "Achkan Silk Sherwani"], ["Wedding", "Festive"], ["Royal", "Traditional"], ["Jacquard Silk", "Raw Silk", "Micro Velvet"], (2600, 5500), False, ["S", "M", "L", "XL", "XXL"]),
+        ("Menswear", "tuxedo", ["Satin-Lapel Tuxedo", "Three-Piece Wool Suit", "Double-Breasted Formal Suit", "Tailored Charcoal Tuxedo"], ["Formal", "Party", "Wedding"], ["Minimalist", "Contemporary"], ["Italian Wool", "Super 120s Wool", "Wool Blend"], (2200, 4800), False, ["S", "M", "L", "XL", "XXL"]),
+        ("Menswear", "blazer", ["Velvet Cocktail Blazer", "Textured Linen Blazer", "Structured Dinner Jacket", "Heritage Tweed Blazer"], ["Party", "Formal", "Casual"], ["Contemporary", "Royal", "Minimalist"], ["Silk Velvet", "Pure Linen", "Tweed Wool"], (1600, 3600), False, ["S", "M", "L", "XL"]),
+        ("Menswear", "kurta", ["Nehru Jacket Kurta Set", "Pure Linen Men's Kurta", "Silk Festive Kurta Pajama", "Mirrorwork Sangeet Kurta"], ["Festive", "Wedding", "Casual"], ["Traditional", "Minimalist"], ["Pure Linen", "Tussar Silk", "Cotton Silk"], (1100, 2600), False, ["S", "M", "L", "XL", "XXL"]),
+        ("Outerwear", "coat", ["Cashmere Belted Trench", "Tailored Wool Overcoat", "Double-Breasted Long Coat", "Heritage Cape Coat"], ["Formal", "Casual", "Party"], ["Minimalist", "Contemporary"], ["Cashmere Wool", "Melton Wool", "Gabardine"], (1800, 4200), False, ["XS", "S", "M", "L", "XL"]),
+        ("Outerwear", "jacket", ["Selvedge Denim Jacket", "Suede Moto Jacket", "Embroidered Bomber Jacket", "Cropped Tweed Jacket"], ["Casual", "Party"], ["Contemporary", "Bohemian"], ["Organic Denim", "Vegan Suede", "Boucle Tweed"], (900, 2400), False, ["XS", "S", "M", "L", "XL"]),
+        ("Footwear", "heels", ["Embellished Block Heels", "Metallic Strappy Stilettos", "Satin Bow Kitten Heels", "Crystal Ankle-Strap Heels"], ["Wedding", "Party", "Formal"], ["Traditional", "Contemporary", "Royal"], ["Vegan Silk", "Metallic Leather", "Satin"], (420, 850), True, ["S", "M", "L"]),
+        ("Footwear", "shoes", ["Hand-Burnished Oxfords", "Zardozi Mojari Juttis", "Suede Penny Loafers", "Embroidered Ethnic Juttis"], ["Formal", "Wedding", "Festive"], ["Minimalist", "Traditional"], ["Full-Grain Leather", "Raw Silk", "Velvet"], (400, 800), True, ["S", "M", "L", "XL"]),
+        ("Accessories", "jewelry", ["Kundan Pearl Choker Set", "Polki Chandbali Earrings", "Crystal Drop Statement Set", "Temple Gold Jhumka Set"], ["Wedding", "Festive", "Party"], ["Traditional", "Royal", "Contemporary"], ["22k Gold Plated", "Rhodium Brass", "Kundan Stones"], (350, 780), True, ["Free"]),
+        ("Accessories", "clutch", ["Zardozi Potli Clutch", "Satin Envelope Clutch", "Pearl Minaudiere Bag", "Velvet Embroidered Box Clutch"], ["Wedding", "Party", "Formal"], ["Traditional", "Minimalist", "Royal"], ["Silk Brocade", "Silk Satin", "Velvet"], (350, 720), True, ["Free"]),
+        ("Accessories", "watch", ["Champagne Dress Watch", "Minimalist Mesh Chronograph", "Heritage Leather Strap Watch"], ["Formal", "Party", "Wedding"], ["Minimalist", "Contemporary"], ["Brushed Steel", "Sapphire Glass"], (480, 950), True, ["Free"]),
+        ("Accessories", "dupatta", ["Modal Silk Floral Stole", "Organza Scalloped Dupatta", "Banarasi Brocade Shawl"], ["Festive", "Wedding", "Casual"], ["Traditional", "Bohemian"], ["Modal Silk", "Silk Organza", "Katan Silk"], (350, 680), True, ["Free"]),
+        ("Accessories", "blouse", ["Zari Embroidered Silk Blouse", "Sequined Velvet Choli", "Mirrorwork Halter Blouse"], ["Wedding", "Festive", "Party"], ["Traditional", "Royal"], ["Raw Silk", "Micro Velvet", "Georgette"], (450, 850), True, ["XS", "S", "M", "L", "XL"]),
+    ]
+
+    collections = [
+        "Royal Heritage", "Atelier Edit", "Starlight", "Bespoke", "Monsoon Luxe",
+        "Udaipur Palace", "Midnight Muse", "Jaipur Loom", "Regency", "Saffron Edit",
+        "Imperial", "Aurora", "Velvet Dusk", "Kashi Craft", "Savile Row",
+        "Botanical", "Chandni", "Solstice", "Marigold", "Couture House",
+    ]
+    brands = [
+        "Sabyasachi Studio Edit", "Anita Dongre Craft", "Tarun Tahiliani Edit", "Manish Malhotra Muse",
+        "Manyavar Royale", "Raymond Atelier", "Vesper Studio", "Savile Muse",
+        "Aurelia Couture", "Fabindia Luxe", "Oceedee Craft", "Amrapali Edit",
+        "Potli Maison", "Needledust Edit", "Regency Atelier", "Meadow & Co",
+        "Moda Urban", "Varanasi Heritage", "Jaipur Craft", "London Heritage",
+    ]
+    colors = [
+        ("Maroon", "#7A1636"),
+        ("Green", "#1B5E4A"),
+        ("Pink", "#D87A9E"),
+        ("Blue", "#284B7E"),
+        ("Purple", "#7B52AB"),
+        ("Gold", "#C99A2E"),
+        ("Black", "#1F2430"),
+        ("Ivory", "#EAE2D4"),
+    ]
+    patterns = ["embroidered", "plain", "zari", "floral", "sequin", "mirror", "stripes"]
+    fits = ["regular", "slim", "tailored", "flowy", "relaxed"]
+
+    rows = []
+    idx = 1
+    needed = max(0, target_total - len(existing_slugs))
+    now = datetime.utcnow()
+
+    while len(rows) < needed:
+        cat, sc, titles, occs, styles, fabrics, price_rng, is_acc, sizes = templates[idx % len(templates)]
+        col_name, col_hex = colors[(idx + rng.randint(0, 7)) % len(colors)]
+        collection = collections[(idx * 3 + rng.randint(0, 19)) % len(collections)]
+        title = titles[(idx + rng.randint(0, len(titles) - 1)) % len(titles)]
+        occasion = occs[idx % len(occs)]
+        style = styles[(idx + rng.randint(0, 2)) % len(styles)]
+        fabric = fabrics[idx % len(fabrics)]
+        brand = brands[(idx * 7) % len(brands)]
+        pattern = patterns[(idx + (1 if sc != "dress" else 0)) % len(patterns)]
+        fit = fits[idx % len(fits)]
+
+        name = f"{collection} {col_name} {title}"
+        slug = f"{sc}-{col_name.lower()}-{idx}"
+        while slug in existing_slugs:
+            idx += 1
+            slug = f"{sc}-{col_name.lower()}-{idx}"
+        existing_slugs.add(slug)
+
+        img_pool = manifest.get(sc) or manifest.get("dress") or ["/static/images/embroidered-lehenga-set.jpg"]
+        image_url = img_pool[idx % len(img_pool)]
+
+        price_3d = float(round(rng.randint(price_rng[0], price_rng[1]) / 50) * 50)
+        retail_price = float(round(price_3d * rng.uniform(8.5, 13.0) / 100) * 100)
+        stock_dict = {sz: rng.randint(1, 4) for sz in sizes}
+        rating = round(rng.uniform(4.1, 4.95), 1)
+        review_count = rng.randint(8, 160)
+
+        rows.append(
+            {
+                "name": name,
+                "slug": slug,
+                "category": cat,
+                "sub_category": sc,
+                "occasion": occasion,
+                "style": style,
+                "color": col_name,
+                "color_hex": col_hex,
+                "brand": brand,
+                "fabric": fabric,
+                "rental_price_3d": price_3d,
+                "retail_price": retail_price,
+                "deposit_amount": 500.0 if is_acc else 1000.0,
+                "available_sizes": sizes,
+                "size_stock": stock_dict,
+                "attributes": {"pattern": pattern, "fit": fit, "sleeve": "full" if sc in ("sherwani", "coat", "blazer", "anarkali") else "regular"},
+                "is_accessory": is_acc,
+                "outfit_pair_tags": [occasion.lower(), col_name.lower(), style.lower(), cat.lower()],
+                "image_url": image_url,
+                "description": f"{collection} {col_name.lower()} {title.lower()} crafted in {fabric.lower()} by {brand} for {occasion.lower()} occasions.",
+                "rating": rating,
+                "review_count": review_count,
+                "sustainability_co2_saved_kg": round(rng.uniform(2.0, 4.0) if is_acc else rng.uniform(10.0, 22.0), 1),
+                "created_at": now,
+            }
+        )
+        idx += 1
+
+    return rows
+
+
 def run_seed(db: Session) -> None:
-    """Sync curated real-image fashion catalog idempotently by slug."""
+    """Sync curated real-image fashion catalog and scale up to 3,500 items idempotently."""
     for item in SEED_PRODUCTS:
         jpg_name = f"{item['slug']}.jpg"
         png_name = f"{item['slug']}.png"
@@ -774,6 +905,7 @@ def run_seed(db: Session) -> None:
         existing = existing_by_slug.get(item["slug"])
         if existing is None:
             db.add(Product(**item))
+            existing_by_slug[item["slug"]] = True
             changed = True
         elif existing.image_url != item["image_url"] or existing.category != item["category"]:
             existing.image_url = item["image_url"]
@@ -782,6 +914,14 @@ def run_seed(db: Session) -> None:
             existing.description = item["description"]
             changed = True
     if changed:
+        db.commit()
+
+    # Scale catalog to 3,500 items if fewer exist
+    current_count = len(existing_by_slug)
+    if current_count < 3500:
+        scale_rows = _generate_scale_catalog(set(existing_by_slug.keys()), target_total=3500)
+        for i in range(0, len(scale_rows), 500):
+            db.bulk_insert_mappings(Product, scale_rows[i : i + 500])
         db.commit()
 
     if db.query(User).count() == 0:
